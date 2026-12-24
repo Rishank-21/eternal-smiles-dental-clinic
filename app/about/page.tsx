@@ -1,57 +1,90 @@
+import type { Metadata } from "next";
 import Image from "next/image";
-import portraitImg from "@/assets/dentist-portrait.jpg";
+import Link from "next/link";
+import dentistImage from "@/assets/dentist-portrait.jpg";
 
-export const metadata = {
-  title: "About Dr. Aishwarya | Eternal Smiles Dental Clinic, Maninagar",
+export const metadata: Metadata = {
+  title: "About the Clinic",
   description:
-    "Meet the team behind Eternal Smiles Dental Clinic & Implant Center in Maninagar, Ahmedabad — a women-owned, LGBTQ+ friendly practice rated 5.0 by 152 patients.",
+    "Learn about Eternal Smiles Dental Clinic & Implant Center, a women-owned dental practice in Maninagar, Ahmedabad.",
 };
 
-export default function About() {
+export default function AboutPage() {
   return (
-    <div className="mx-auto grid max-w-6xl gap-14 px-5 py-20 md:grid-cols-[1fr_0.8fr] md:items-start">
-      <div>
-        <h1 className="text-4xl font-semibold sm:text-5xl text-deep">
-          Care that calms first, treats second
-        </h1>
-        <p className="mt-6 text-muted-foreground leading-relaxed">
+    <div className="page-shell">
+      <header className="page-intro">
+        <h1>Dental care with clear conversations and thoughtful planning</h1>
+        <p className="page-intro__description">
           Eternal Smiles Dental Clinic &amp; Implant Center is a women-owned
-          practice in Maninagar, Ahmedabad, led by Dr. Aishwarya. Patients
-          consistently describe the same experience: everything explained
-          clearly before it begins, and treatment that stays pain-free from
-          start to finish.
+          practice in Rambagh, Maninagar, Ahmedabad, led by Dr. Aishwarya.
+          Patients can discuss concerns, understand available treatment options
+          and ask questions before making a decision.
         </p>
-        <p className="mt-4 text-muted-foreground leading-relaxed">
-          The clinic is clean, well-equipped and built around anxious patients
-          as much as routine ones — from a first check-up to full implant
-          rehabilitation.
-        </p>
-        <dl className="mt-10 grid gap-6 sm:grid-cols-3">
-          {[
-            ["5.0★", "Average Google rating"],
-            ["152", "Patient reviews"],
-            ["Maninagar", "Ahmedabad, Gujarat"],
-          ].map(([k, v]) => (
-            <div key={v} className="rounded-2xl bg-secondary p-5 border border-border/50">
-              <dt className="font-display text-2xl font-semibold text-primary">
-                {k}
-              </dt>
-              <dd className="mt-1 text-sm text-muted-foreground">{v}</dd>
-            </div>
-          ))}
-        </dl>
-        <p className="mt-10 text-sm text-muted-foreground italic">
-          LGBTQ+ friendly · Identifies as women-owned
-        </p>
-      </div>
-      <div className="rounded-3xl overflow-hidden border border-border bg-secondary p-2 shadow-[var(--shadow-soft)]">
-        <Image
-          src={portraitImg}
-          alt="Dr. Aishwarya at Eternal Smiles Dental Clinic"
-          className="rounded-2xl object-cover w-full h-auto"
-          priority
+      </header>
+
+      <div className="about-hero-image">
+        <img
+          src="/images/clinic-interior.jpg"
+          alt="Eternal Smiles Dental Clinic interior in Maninagar, Ahmedabad"
+          width={1200}
+          height={525}
         />
       </div>
+
+      <section className="team-card" aria-labelledby="clinic-story-heading">
+        <div className="portrait-frame">
+          <Image
+            src={dentistImage}
+            alt="Dr. Aishwarya at Eternal Smiles Dental Clinic"
+            sizes="(max-width: 1024px) 100vw, 40vw"
+            priority
+          />
+        </div>
+        <div className="team-card__content">
+          <h2 id="clinic-story-heading">Care that starts with listening</h2>
+          <p>
+            Whether you are visiting for a check-up, tooth pain or a treatment
+            consultation, the team aims to explain what an examination shows
+            and what choices are available. Care is planned around your dental
+            health, questions and preferences.
+          </p>
+          <p>
+            The clinic welcomes patients from Maninagar and nearby Ahmedabad
+            neighbourhoods, as well as people visiting from elsewhere.
+          </p>
+          <Link className="button button--primary" href="/team">
+            Meet the team
+          </Link>
+        </div>
+      </section>
+
+      <section className="section-block">
+        <div className="section-heading">
+          <h2>Everyday and restorative dentistry</h2>
+          <p className="section-heading__description">
+            The clinic offers general dental care, restorative treatments and
+            consultations for dental implants. Your dentist can explain which
+            options fit your own situation.
+          </p>
+        </div>
+        <div className="nri-panel">
+          <div>
+            <h3>Location and access</h3>
+            <p>
+              Find us opposite Sardar Patel Hospital, near Jagabhai Park in
+              Rambagh, Maninagar. Call ahead to ask about appointment
+              availability.
+            </p>
+          </div>
+          <div>
+            <h3>Welcoming care</h3>
+            <p>
+              The practice identifies as women-owned and LGBTQ+ friendly. You
+              can contact the clinic if you have questions before visiting.
+            </p>
+          </div>
+        </div>
+      </section>
     </div>
   );
 }
