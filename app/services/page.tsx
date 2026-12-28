@@ -1,63 +1,128 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { treatments } from "@/lib/content";
 import { CLINIC } from "@/lib/constants";
-import { BookingDialog } from "@/components/booking-dialog";
 
-export const metadata = {
-  title: "Dental Treatments in Maninagar — Implants, RCT, Crowns | Eternal Smiles",
+export const metadata: Metadata = {
+  title: "Dental Treatments in Maninagar",
   description:
-    "Dental implants, root canal treatment, zirconia crowns and bridges, composite fillings and more at Eternal Smiles Dental Clinic, Maninagar, Ahmedabad.",
-  formatDetection: {
-    telephone: false,
+    "Explore dental implants, root canal treatment, crowns and bridges, tooth-coloured fillings, teeth cleaning and cosmetic dentistry in Maninagar, Ahmedabad.",
+  keywords: [
+    "dental treatments Maninagar",
+    "dentist Maninagar Ahmedabad",
+    "dental implants Ahmedabad",
+    "root canal Maninagar",
+    "dental crowns Ahmedabad",
+  ],
+};
+
+const treatmentImages: Record<string, { src: string; alt: string }> = {
+  "dental-implants": {
+    src: "/images/implant-procedure.jpg",
+    alt: "Dental implant procedure",
+  },
+  "root-canal-treatment": {
+    src: "/images/consultation.jpg",
+    alt: "Root canal consultation",
+  },
+  "crowns-and-bridges": {
+    src: "/images/before-after-2.jpg",
+    alt: "Crown and bridge result",
+  },
+  "tooth-coloured-fillings": {
+    src: "/images/patient-smile.jpg",
+    alt: "Patient after tooth-coloured filling",
+  },
+  "teeth-cleaning-and-gum-care": {
+    src: "/images/before-after-1.jpg",
+    alt: "Teeth cleaning result",
+  },
+  "cosmetic-dentistry": {
+    src: "/images/consultation.jpg",
+    alt: "Cosmetic dentistry consultation",
   },
 };
 
-const treatments = [
-  {
-    t: "Dental implants",
-    d: "Single tooth to full-arch implant rehabilitation, planned with careful diagnostics and finished with natural-looking crowns.",
-  },
-  {
-    t: "Root canal treatment",
-    d: "Comfortable, thorough endodontic care that saves the natural tooth and relieves pain.",
-  },
-  {
-    t: "Crowns & bridges",
-    d: "Zirconia and ceramic caps that match your shade and restore full chewing strength.",
-  },
-  {
-    t: "Composite fillings",
-    d: "Tooth-coloured restorations that preserve more natural tooth and are usually finished in a single visit.",
-  },
-  {
-    t: "Teeth cleaning & gum care",
-    d: "Scaling, polishing and gum treatment to keep teeth healthy and breath fresh.",
-  },
-  {
-    t: "Cosmetic dentistry",
-    d: "Smile design, whitening and veneers for a brighter, balanced smile.",
-  },
-];
-
-export default function Services() {
+export default function ServicesPage() {
   return (
-    <div className="mx-auto max-w-6xl px-5 py-20 animate-fade-in">
-      <h1 className="max-w-2xl text-4xl font-semibold sm:text-5xl text-deep">Treatments we provide</h1>
-      <p className="mt-4 max-w-xl text-muted-foreground leading-relaxed">
-        Complete family and implant dentistry under one roof in Maninagar, Ahmedabad.
-      </p>
-      <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {treatments.map((s) => (
-          <article
-            key={s.t}
-            className="rounded-2xl border border-border bg-card p-7 shadow-sm hover:shadow-[var(--shadow-soft)] hover:-translate-y-0.5 transition-all duration-200"
-          >
-            <h2 className="text-xl font-semibold text-deep">{s.t}</h2>
-            <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{s.d}</p>
-          </article>
-        ))}
+    <>
+      {/* Full-bleed hero — outside page-shell, no top gap */}
+      <div className="services-hero">
+        <div className="section-shell">
+          <span className="section-label" style={{ color: "rgb(255 255 255 / 0.55)" }}>
+            Eternal Smiles Dental Clinic
+          </span>
+          <h1 style={{ fontFamily: "var(--font-body)", fontWeight: 400, letterSpacing: "-0.02em", color: "#fff", marginBottom: "1rem" }}>
+            Our treatments
+          </h1>
+          <p style={{ fontFamily: "var(--font-body)", color: "rgb(255 255 255 / 0.72)", maxWidth: "38rem", marginBottom: "1.75rem", fontSize: "1.05rem", lineHeight: 1.7 }}>
+            Every treatment starts with an honest conversation and a thorough examination. Your dentist will explain all options before any decision is made.
+          </p>
+          <Link className="button button--primary" href="/contact#book">
+            Book a consultation
+          </Link>
+        </div>
       </div>
-      <div className="mt-4">
-        <BookingDialog />
+
+      <div className="page-shell">
+        {/* Treatment cards with images */}
+        <nav className="treatment-grid" aria-label="Treatment topics" style={{ marginTop: "2.5rem" }}>
+          {treatments.map((treatment) => {
+            const img = treatmentImages[treatment.slug];
+            return (
+              <a className="treatment-card treatment-card--image" href={`#${treatment.slug}`} key={treatment.slug}>
+                {img && (
+                  <div className="treatment-card__img">
+                    <img src={img.src} alt={img.alt} width={400} height={220} />
+                  </div>
+                )}
+                <div className="treatment-card__body">
+                  <h2 style={{ fontFamily: "var(--font-body)", fontWeight: 600, fontSize: "1.1rem" }}>
+                    {treatment.title}
+                  </h2>
+                  <p style={{ fontFamily: "var(--font-body)", fontSize: "0.92rem" }}>{treatment.short}</p>
+                  <span className="text-link" style={{ fontFamily: "var(--font-body)" }}>Read details</span>
+                </div>
+              </a>
+            );
+          })}
+        </nav>
+
+        {/* Detail section */}
+        <section className="section-block detail-list" aria-label="Treatment details">
+          {treatments.map((treatment) => (
+            <article className="treatment-detail" id={treatment.slug} key={treatment.slug}>
+              <h2 style={{ fontFamily: "var(--font-body)", fontWeight: 600 }}>{treatment.title}</h2>
+              <p style={{ fontFamily: "var(--font-body)" }}>{treatment.detail}</p>
+              <div className="treatment-detail__columns">
+                <div>
+                  <h3 style={{ fontFamily: "var(--font-body)", fontWeight: 600 }}>What to expect</h3>
+                  <p style={{ fontFamily: "var(--font-body)" }}>{treatment.whatToExpect}</p>
+                </div>
+                <div>
+                  <h3 style={{ fontFamily: "var(--font-body)", fontWeight: 600 }}>Aftercare</h3>
+                  <p style={{ fontFamily: "var(--font-body)" }}>{treatment.aftercare}</p>
+                </div>
+              </div>
+            </article>
+          ))}
+        </section>
+
+        <section className="nri-panel">
+          <div>
+            <h2 style={{ fontFamily: "var(--font-body)", fontWeight: 400 }}>Have questions about a specific treatment?</h2>
+            <p style={{ fontFamily: "var(--font-body)" }}>
+              Call the clinic to ask about a consultation in Maninagar. A dentist can discuss your options after assessing your teeth and gums.
+            </p>
+            <Link className="button button--primary" href="/contact">
+              Request an appointment
+            </Link>
+          </div>
+          <a className="text-link" href={CLINIC.phoneHref} style={{ fontFamily: "var(--font-body)" }}>
+            Call {CLINIC.phone}
+          </a>
+        </section>
       </div>
-    </div>
+    </>
   );
 }

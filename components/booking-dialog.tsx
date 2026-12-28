@@ -15,7 +15,7 @@ export function BookingDialog() {
         </button>
       </DialogTrigger>
       <DialogContent className="w-[92vw] max-w-[450px] rounded-3xl bg-card border border-border shadow-lg p-6 focus:outline-none">
-        <AppointmentForm onSuccess={() => setTimeout(() => setIsOpen(false), 5000)} />
+        <AppointmentForm />
       </DialogContent>
     </Dialog>
   );

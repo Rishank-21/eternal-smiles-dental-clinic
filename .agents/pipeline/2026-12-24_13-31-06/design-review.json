@@ -1,0 +1,85 @@
+{
+  "verdict": "CHANGES_REQUESTED",
+  "findings": [
+    {
+      "id": 1,
+      "severity": "HIGH",
+      "title": "@theme inline --color-accent is a self-referential circular token",
+      "location": "§1, @theme inline block, --color-accent entry",
+      "problem": "The design writes '--color-accent: var(--color-accent)' in @theme inline and argues Tailwind v4 resolves the right-hand value from the cascade rather than the @theme namespace. This is incorrect. The right-hand var(--color-accent) resolves from the cascade, and at that point the nearest --color-accent is the @theme layer's own entry — a self-reference identical to the circular chain fixed in prior Finding 3 for --color-primary. The design acknowledges this risk in a conditional note but does not mandate the fix.",
+      "fix": "Replace '--color-accent: var(--color-accent)' with '--color-accent: #c9a96e' (direct hex) in the @theme inline block. Remove the conditional note. No other change needed."
+    },
+    {
+      "id": 2,
+      "severity": "MEDIUM",
+      "title": "Design misstates that next-chrome.tsx uses no Tailwind utilities, conflating it with site-chrome.tsx concerns",
+      "location": "§3 intro paragraph and Technology Stack section",
+      "problem": "The claim about next-chrome.tsx is verified as correct. The design's tech-stack section correctly identifies booking-dialog.tsx and site-chrome.tsx as Tailwind consumers. However, booking-dialog.tsx uses 'hover:bg-primary/95' which requires --color-primary to be resolvable as a Tailwind color with opacity modifier. This only works if --color-primary in @theme inline is a direct hex value (which the design already mandates). The paragraph is accurate but its emphasis creates confusion about which files are at risk. The design should clarify that the opacity modifier risk is fully mitigated by using direct hex literals.",
+      "fix": "Add a sentence to the Technology Stack section: 'booking-dialog.tsx uses hover:bg-primary/95 — this requires --color-primary to be a direct hex literal in @theme inline (already specified as #0d756e), which Tailwind v4 can resolve with the /95 opacity modifier.'"
+    },
+    {
+      "id": 3,
+      "severity": "MEDIUM",
+      "title": "Design incorrectly states noUnusedLocals will trigger for unused named imports",
+      "location": "§6, services page import rationale",
+      "problem": "tsconfig.json has strict:true but NOT noUnusedLocals:true. TypeScript strict mode does not enable noUnusedLocals. An unused named import of ClinicMap would compile without error or warning. The stated rationale for excluding ClinicMap is factually wrong, which could mislead implementers making import decisions elsewhere.",
+      "fix": "Replace the rationale in §6 with: 'ClinicMap is excluded from the import because it is not used on the services page. The project tsconfig.json does not enable noUnusedLocals, so this would not cause a compile error — the import is excluded as a matter of clean code.'"
+    },
+    {
+      "id": 4,
+      "severity": "MEDIUM",
+      "title": "Design claims about-page img has an inline borderRadius to omit — it does not",
+      "location": "§8, About page, page-hero class swap",
+      "problem": "The design says '(The borderRadius inline style that may exist on a child <img> is intentionally omitted)'. Verification of app/about/page.tsx shows the <img> inside <div className='about-hero-image'> has only width and height attributes — no style prop and no borderRadius. The claim is factually wrong. An implementer will search for a style to remove and find nothing, creating uncertainty about whether they missed something.",
+      "fix": "Remove the parenthetical about borderRadius from §8. Keep the equivalent note in §12 (NRI page) where style={{...borderRadius:'1rem'}} genuinely exists on the img and must be omitted."
+    },
+    {
+      "id": 5,
+      "severity": "MEDIUM",
+      "title": "Homepage reviews section: description prop in SectionHeading replacement is truncated to '…'",
+      "location": "§5, homepage, SectionHeading calls",
+      "problem": "The design replaces the existing inline <div className='section-heading'> in the reviews section with <SectionHeading label='Patient Stories' title='Experiences shared by patients' description='…' />. The '…' is a placeholder that provides no content to implement. The existing inline markup has a full description: '⭐⭐⭐⭐⭐ Rated 5 stars by patients across Maninagar and Ahmedabad. Read their feedback below or visit the clinic's Google profile.' An implementer following the design literally would render an ellipsis or omit the description entirely.",
+      "fix": "Replace '…' with the full text from the existing inline markup:\n<SectionHeading\n  label=\"Patient Stories\"\n  title=\"Experiences shared by patients\"\n  description=\"⭐⭐⭐⭐⭐ Rated 5 stars by patients across Maninagar and Ahmedabad. Read their feedback below or visit the clinic's Google profile.\"\n/>"
+    },
+    {
+      "id": 6,
+      "severity": "MEDIUM",
+      "title": "TreatmentGrid specialty-badge uses treatment.title with no acknowledgment that no category field exists",
+      "location": "§4, TreatmentGrid changes",
+      "problem": "The design renders <span className='specialty-badge' aria-hidden='true'>{treatment.title}</span> — the same text as the following <h3>. The requirements describe the badge as a 'category pill' (FR-14, FR-06). The lib/content.ts treatments array has no category field (verified). The design does not acknowledge this data constraint or explain why title is used instead of a category. An implementer may search for a category field or introduce one, violating the 'lib/content.ts not modified' constraint.",
+      "fix": "Add a note in §4: 'The specialty-badge uses treatment.title because lib/content.ts has no category field on the treatments array — this array is out of scope for modification. The badge is aria-hidden, so the title duplication is invisible to AT users and functions purely as a visual accent pill.'"
+    },
+    {
+      "id": 7,
+      "severity": "MEDIUM",
+      "title": "NRI patients page: treatment card full markup after change is not shown; implementer may omit existing h3/p/Link",
+      "location": "§12, NRI patients page, treatment card icon+badge change",
+      "problem": "The design shows only the two new elements (<span class='treatment-card__icon'> and <span class='specialty-badge'>) being inserted as replacements for <p class='treatment-card__index'>. It does not show the complete article markup, so an implementer reading §12 as a full card specification could produce a card with only icon+badge and no h3, description p, or Link.",
+      "fix": "Show the complete article markup for the first NRI treatment card after the change:\n<article className='treatment-card'>\n  <span className='treatment-card__icon' aria-hidden='true'>{getTreatmentIcon('dental-implants')}</span>\n  <span className='specialty-badge' aria-hidden='true'>Dental implants</span>\n  <h3>Dental implants</h3>\n  <p>Ask about replacing one or more missing teeth, planning steps and the healing and restoration stages.</p>\n  <Link className='text-link' href='/services#dental-implants'>\n    Implant treatment details <ArrowRight aria-hidden='true' size={16} />\n  </Link>\n</article>"
+    },
+    {
+      "id": 8,
+      "severity": "NIT",
+      "title": ".article-featured lacks display:block; <a> defaults to inline and breaks min-height/position:relative",
+      "location": "§1, .article-featured CSS definition; §11, blog page",
+      "problem": "The <Link> component renders an <a> tag. <a> elements are inline by default. The .article-featured class relies on min-height: 22rem and position: relative, which require a block formatting context. Without display: block the min-height will not apply correctly in some browsers.",
+      "fix": "Add 'display: block; text-decoration: none;' to the .article-featured rule in globals.css."
+    },
+    {
+      "id": 9,
+      "severity": "NIT",
+      "title": "style={{ color: '#fff' }} on text-link inside article-featured overlay violates NFR-05",
+      "location": "§11, blog page, article-featured overlay",
+      "problem": "NFR-05 prohibits new inline style attributes beyond the pre-existing backgroundImage exception. The design acknowledges the CSS alternative is preferred but leaves the inline style as an option. This is a direct NFR-05 violation.",
+      "fix": "Remove the inline style option from §11. Mandate: add '.article-featured__overlay .text-link { color: #fff }' to the .article-featured block in globals.css."
+    },
+    {
+      "id": 10,
+      "severity": "NIT",
+      "title": "Design does not explicitly cross-reference NFR-02 when explaining why section-label is not aria-hidden",
+      "location": "§4, SectionHeading label prop",
+      "problem": "NFR-02 says 'badge labels carry aria-hidden=true'. The section-label is not hidden per the design's correct WCAG 1.3.1 reasoning, but the design does not acknowledge the apparent conflict with NFR-02 or explain why section-label is excluded from that rule.",
+      "fix": "Add one sentence to §4: 'Note: NFR-02's aria-hidden rule applies to visually redundant decorative duplicates (emoji icons, specialty-badge on treatment cards). The section-label conveys non-redundant orientation content and is intentionally excluded from that rule per WCAG 1.3.1 Information and Relationships.'"
+    }
+  ]
+}
